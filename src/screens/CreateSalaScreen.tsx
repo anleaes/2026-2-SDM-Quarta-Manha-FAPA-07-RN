@@ -2,8 +2,7 @@ import { DrawerScreenProps } from '@react-navigation/drawer';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, TextInput, View } from 'react-native';
-import { request } from '../api';
-import { ehNumero } from '../utils/confirm';
+import { API_URL, authHeaders } from '../api';
 import { DrawerParamList } from '../navigation/DrawerNavigator';
 
 type Props = DrawerScreenProps<DrawerParamList, 'CreateSala'>;
@@ -17,11 +16,9 @@ const CreateSalaScreen = ({ navigation }: Props) => {
   const [duracao_minutos, setDuracaoMinutos] = useState('');
   const [valor_base, setValorBase] = useState('');
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
 
   useFocusEffect(
     useCallback(() => {
-      setError('');
       setNome('');
       setDescricao('');
       setCapacidadeMinima('');
@@ -31,30 +28,15 @@ const CreateSalaScreen = ({ navigation }: Props) => {
     }, [])
   );
 
-  const validar = () => {
-    if (!nome.trim()) return 'Informe o nome da sala.';
-    if (!ehNumero(capacidade_minima) || !ehNumero(capacidade_maxima)) return 'Informe a capacidade mínima e máxima em números.';
-    if (Number(capacidade_minima) > Number(capacidade_maxima)) return 'A capacidade mínima não pode ser maior que a máxima.';
-    if (!ehNumero(duracao_minutos)) return 'Informe a duração em minutos (número).';
-    if (!ehNumero(valor_base)) return 'Informe o valor por pessoa (número).';
-    return '';
-  };
-
   const handleSave = async () => {
-    const erroValidacao = validar();
-    if (erroValidacao) {
-      setError(erroValidacao);
-      return;
-    }
     setSaving(true);
-    setError('');
-    const result = await request('/salas/api/', 'POST', { nome, descricao, capacidade_minima, capacidade_maxima, duracao_minutos, valor_base });
+    const res = await fetch(`${API_URL}/salas/api/`, {
+      method: 'POST',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome, descricao, capacidade_minima, capacidade_maxima, duracao_minutos, valor_base }),
+    });
+    navigation.navigate('Salas');
     setSaving(false);
-    if (result.ok) {
-      navigation.navigate('Salas');
-    } else {
-      setError(result.error);
-    }
   };
 
   return (
@@ -77,31 +59,26 @@ const CreateSalaScreen = ({ navigation }: Props) => {
       <TextInput
         value={capacidade_minima}
         onChangeText={setCapacidadeMinima}
-        keyboardType="numeric"
         style={styles.input}
       />
       <Text style={styles.label}>Capacidade máxima</Text>
       <TextInput
         value={capacidade_maxima}
         onChangeText={setCapacidadeMaxima}
-        keyboardType="numeric"
         style={styles.input}
       />
       <Text style={styles.label}>Duração (minutos)</Text>
       <TextInput
         value={duracao_minutos}
         onChangeText={setDuracaoMinutos}
-        keyboardType="numeric"
         style={styles.input}
       />
       <Text style={styles.label}>Valor por pessoa</Text>
       <TextInput
         value={valor_base}
         onChangeText={setValorBase}
-        keyboardType="decimal-pad"
         style={styles.input}
       />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
       {saving
         ? <ActivityIndicator size="large" color="#D9A94E" />
         : <Button title="Salvar" onPress={handleSave} color="#0E1426" />
@@ -126,10 +103,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 12,
     marginBottom: 4
-  },
-  error: {
-    color: '#E54848',
-    marginTop: 10,
   },
   input: {
     borderWidth: 1,
