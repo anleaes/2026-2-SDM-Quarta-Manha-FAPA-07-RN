@@ -2,7 +2,7 @@ import { DrawerScreenProps } from '@react-navigation/drawer';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, TextInput, View } from 'react-native';
-import { API_URL, authHeaders } from '../api';
+import { request } from '../api';
 import { DrawerParamList } from '../navigation/DrawerNavigator';
 
 type Props = DrawerScreenProps<DrawerParamList, 'CreateCliente'>;
@@ -15,9 +15,11 @@ const CreateClienteScreen = ({ navigation }: Props) => {
   const [cpf, setCpf] = useState('');
   const [cidade, setCidade] = useState('');
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useFocusEffect(
     useCallback(() => {
+      setError('');
       setNome('');
       setEmail('');
       setTelefone('');
@@ -26,15 +28,28 @@ const CreateClienteScreen = ({ navigation }: Props) => {
     }, [])
   );
 
+  const validar = () => {
+    if (!nome.trim()) return 'Informe o nome do cliente.';
+    if (!email.includes('@')) return 'Informe um e-mail válido.';
+    if (!cpf.trim()) return 'Informe o CPF.';
+    return '';
+  };
+
   const handleSave = async () => {
+    const erroValidacao = validar();
+    if (erroValidacao) {
+      setError(erroValidacao);
+      return;
+    }
     setSaving(true);
-    const res = await fetch(`${API_URL}/clientes/api/`, {
-      method: 'POST',
-      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nome, email, telefone, cpf, cidade }),
-    });
-    navigation.navigate('Clientes');
+    setError('');
+    const result = await request('/clientes/api/', 'POST', { nome, email, telefone, cpf, cidade });
     setSaving(false);
+    if (result.ok) {
+      navigation.navigate('Clientes');
+    } else {
+      setError(result.error);
+    }
   };
 
   return (
@@ -70,6 +85,7 @@ const CreateClienteScreen = ({ navigation }: Props) => {
         onChangeText={setCidade}
         style={styles.input}
       />
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       {saving
         ? <ActivityIndicator size="large" color="#D9A94E" />
         : <Button title="Salvar" onPress={handleSave} color="#0E1426" />
@@ -94,6 +110,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 12,
     marginBottom: 4
+  },
+  error: {
+    color: '#E54848',
+    marginTop: 10,
   },
   input: {
     borderWidth: 1,

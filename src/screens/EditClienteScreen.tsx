@@ -1,7 +1,7 @@
 import { DrawerScreenProps } from '@react-navigation/drawer';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, TextInput, View } from 'react-native';
-import { API_URL, authHeaders } from '../api';
+import { request } from '../api';
 import { DrawerParamList } from '../navigation/DrawerNavigator';
 
 type Props = DrawerScreenProps<DrawerParamList, 'EditCliente'>;
@@ -14,8 +14,10 @@ const EditClienteScreen = ({ route, navigation }: Props) => {
   const [cpf, setCpf] = useState(String(cliente.cpf));
   const [cidade, setCidade] = useState(String(cliente.cidade));
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    setError('');
     setNome(String(cliente.nome));
     setEmail(String(cliente.email));
     setTelefone(String(cliente.telefone));
@@ -23,18 +25,28 @@ const EditClienteScreen = ({ route, navigation }: Props) => {
     setCidade(String(cliente.cidade));
   }, [cliente]);
 
+  const validar = () => {
+    if (!nome.trim()) return 'Informe o nome do cliente.';
+    if (!email.includes('@')) return 'Informe um e-mail válido.';
+    if (!cpf.trim()) return 'Informe o CPF.';
+    return '';
+  };
+
   const handleSave = async () => {
+    const erroValidacao = validar();
+    if (erroValidacao) {
+      setError(erroValidacao);
+      return;
+    }
     setSaving(true);
-    const res = await fetch(
-      `${API_URL}/clientes/api/${cliente.id}/`,
-      {
-        method: 'PUT',
-        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, email, telefone, cpf, cidade }),
-      }
-    );
-    navigation.navigate('Clientes');
+    setError('');
+    const result = await request(`/clientes/api/${cliente.id}/`, 'PUT', { nome, email, telefone, cpf, cidade });
     setSaving(false);
+    if (result.ok) {
+      navigation.navigate('Clientes');
+    } else {
+      setError(result.error);
+    }
   };
 
   return (
@@ -69,6 +81,7 @@ const EditClienteScreen = ({ route, navigation }: Props) => {
         onChangeText={setCidade}
         style={styles.input}
       />
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       {saving ? (
         <ActivityIndicator size="large" color="#D9A94E" />
       ) : (
@@ -90,6 +103,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 12,
     marginBottom: 4 },
+  error: {
+    color: '#E54848',
+    marginTop: 10,
+  },
   input: {
     borderWidth: 1,
     borderColor: '#ccc',

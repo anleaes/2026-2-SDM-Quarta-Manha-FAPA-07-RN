@@ -3,7 +3,8 @@ import { DrawerScreenProps } from '@react-navigation/drawer';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { API_URL, authHeaders } from '../api';
+import { request } from '../api';
+import { confirmarExclusao } from '../utils/confirm';
 import { DrawerParamList } from '../navigation/DrawerNavigator';
 
 type Props = DrawerScreenProps<DrawerParamList, 'Clientes'>;
@@ -21,12 +22,17 @@ const ClientesScreen = ({ navigation }: Props) => {
 
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const fetchClientes = async () => {
     setLoading(true);
-    const response = await fetch(`${API_URL}/clientes/api/`, { headers: authHeaders() });
-    const data = await response.json();
-    setClientes(data);
+    setError('');
+    const result = await request('/clientes/api/');
+    if (result.ok) {
+      setClientes(result.data);
+    } else {
+      setError(result.error);
+    }
     setLoading(false);
   };
 
@@ -36,12 +42,15 @@ const ClientesScreen = ({ navigation }: Props) => {
     }, [])
   );
 
-  const handleDelete = async (id: number) => {
-    const res = await fetch(`${API_URL}/clientes/api/${id}/`, {
-      method: 'DELETE',
-      headers: authHeaders(),
+  const handleDelete = (item: Cliente) => {
+    confirmarExclusao(`Deseja excluir "${item.nome}"?`, async () => {
+      const result = await request(`/clientes/api/${item.id}/`, 'DELETE');
+      if (result.ok) {
+        setClientes(prev => prev.filter(c => c.id !== item.id));
+      } else {
+        setError(result.error);
+      }
     });
-    setClientes(prev => prev.filter(c => c.id !== id));
   };
 
   const renderItem = ({ item }: { item: Cliente }) => (
@@ -56,7 +65,7 @@ const ClientesScreen = ({ navigation }: Props) => {
       </TouchableOpacity>
       <TouchableOpacity
         style={styles.deleteButton}
-        onPress={() => handleDelete(item.id)}
+        onPress={() => handleDelete(item)}
       >
       <Text style={styles.editText}>Excluir</Text>
       </TouchableOpacity>
@@ -66,6 +75,7 @@ const ClientesScreen = ({ navigation }: Props) => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Clientes</Text>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       {loading ? (
         <ActivityIndicator size="large" color="#D9A94E" />
       ) : (
@@ -74,6 +84,7 @@ const ClientesScreen = ({ navigation }: Props) => {
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderItem}
           contentContainerStyle={{ paddingBottom: 20 }}
+          ListEmptyComponent={error ? null : <Text style={styles.empty}>Nenhum registro cadastrado.</Text>}
         />
       )}
       <TouchableOpacity
@@ -130,6 +141,15 @@ const styles = StyleSheet.create({
   editText: {
     color: '#fff',
     fontWeight: '500'
+  },
+  error: {
+    color: '#E54848',
+    marginTop: 10,
+  },
+  empty: {
+    textAlign: 'center',
+    color: '#666',
+    marginTop: 24,
   },
   fab: {
     position: 'absolute',

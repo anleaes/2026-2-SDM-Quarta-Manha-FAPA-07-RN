@@ -2,7 +2,8 @@ import { DrawerScreenProps } from '@react-navigation/drawer';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, TextInput, View } from 'react-native';
-import { API_URL, authHeaders } from '../api';
+import { request } from '../api';
+import { ehNumero } from '../utils/confirm';
 import { DrawerParamList } from '../navigation/DrawerNavigator';
 
 type Props = DrawerScreenProps<DrawerParamList, 'CreateTema'>;
@@ -14,9 +15,11 @@ const CreateTemaScreen = ({ navigation }: Props) => {
   const [faixa_etaria_minima, setFaixaEtariaMinima] = useState('');
   const [classificacao, setClassificacao] = useState('');
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useFocusEffect(
     useCallback(() => {
+      setError('');
       setNome('');
       setDescricao('');
       setFaixaEtariaMinima('');
@@ -24,15 +27,28 @@ const CreateTemaScreen = ({ navigation }: Props) => {
     }, [])
   );
 
+  const validar = () => {
+    if (!nome.trim()) return 'Informe o nome do tema.';
+    if (!ehNumero(faixa_etaria_minima)) return 'Informe a idade mínima em números.';
+    if (!['livre', '10', '12', '14', '16', '18'].includes(classificacao.trim().toLowerCase())) return 'A classificação deve ser livre, 10, 12, 14, 16 ou 18.';
+    return '';
+  };
+
   const handleSave = async () => {
+    const erroValidacao = validar();
+    if (erroValidacao) {
+      setError(erroValidacao);
+      return;
+    }
     setSaving(true);
-    const res = await fetch(`${API_URL}/temas/api/`, {
-      method: 'POST',
-      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nome, descricao, faixa_etaria_minima, classificacao }),
-    });
-    navigation.navigate('Temas');
+    setError('');
+    const result = await request('/temas/api/', 'POST', { nome, descricao, faixa_etaria_minima, classificacao: classificacao.trim().toLowerCase() });
     setSaving(false);
+    if (result.ok) {
+      navigation.navigate('Temas');
+    } else {
+      setError(result.error);
+    }
   };
 
   return (
@@ -55,6 +71,7 @@ const CreateTemaScreen = ({ navigation }: Props) => {
       <TextInput
         value={faixa_etaria_minima}
         onChangeText={setFaixaEtariaMinima}
+        keyboardType="numeric"
         style={styles.input}
       />
       <Text style={styles.label}>Classificação (livre, 10, 12, 14, 16 ou 18)</Text>
@@ -63,6 +80,7 @@ const CreateTemaScreen = ({ navigation }: Props) => {
         onChangeText={setClassificacao}
         style={styles.input}
       />
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       {saving
         ? <ActivityIndicator size="large" color="#D9A94E" />
         : <Button title="Salvar" onPress={handleSave} color="#0E1426" />
@@ -87,6 +105,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 12,
     marginBottom: 4
+  },
+  error: {
+    color: '#E54848',
+    marginTop: 10,
   },
   input: {
     borderWidth: 1,

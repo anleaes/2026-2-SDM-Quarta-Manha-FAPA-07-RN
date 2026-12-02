@@ -1,7 +1,8 @@
 import { DrawerScreenProps } from '@react-navigation/drawer';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, TextInput, View } from 'react-native';
-import { API_URL, authHeaders } from '../api';
+import { request } from '../api';
+import { ehNumero } from '../utils/confirm';
 import { DrawerParamList } from '../navigation/DrawerNavigator';
 
 type Props = DrawerScreenProps<DrawerParamList, 'EditTema'>;
@@ -13,26 +14,38 @@ const EditTemaScreen = ({ route, navigation }: Props) => {
   const [faixa_etaria_minima, setFaixaEtariaMinima] = useState(String(tema.faixa_etaria_minima));
   const [classificacao, setClassificacao] = useState(String(tema.classificacao));
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    setError('');
     setNome(String(tema.nome));
     setDescricao(String(tema.descricao));
     setFaixaEtariaMinima(String(tema.faixa_etaria_minima));
     setClassificacao(String(tema.classificacao));
   }, [tema]);
 
+  const validar = () => {
+    if (!nome.trim()) return 'Informe o nome do tema.';
+    if (!ehNumero(faixa_etaria_minima)) return 'Informe a idade mínima em números.';
+    if (!['livre', '10', '12', '14', '16', '18'].includes(classificacao.trim().toLowerCase())) return 'A classificação deve ser livre, 10, 12, 14, 16 ou 18.';
+    return '';
+  };
+
   const handleSave = async () => {
+    const erroValidacao = validar();
+    if (erroValidacao) {
+      setError(erroValidacao);
+      return;
+    }
     setSaving(true);
-    const res = await fetch(
-      `${API_URL}/temas/api/${tema.id}/`,
-      {
-        method: 'PUT',
-        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, descricao, faixa_etaria_minima, classificacao }),
-      }
-    );
-    navigation.navigate('Temas');
+    setError('');
+    const result = await request(`/temas/api/${tema.id}/`, 'PUT', { nome, descricao, faixa_etaria_minima, classificacao: classificacao.trim().toLowerCase() });
     setSaving(false);
+    if (result.ok) {
+      navigation.navigate('Temas');
+    } else {
+      setError(result.error);
+    }
   };
 
   return (
@@ -54,6 +67,7 @@ const EditTemaScreen = ({ route, navigation }: Props) => {
       <TextInput
         value={faixa_etaria_minima}
         onChangeText={setFaixaEtariaMinima}
+        keyboardType="numeric"
         style={styles.input}
       />
       <Text style={styles.label}>Classificação (livre, 10, 12, 14, 16 ou 18)</Text>
@@ -62,6 +76,7 @@ const EditTemaScreen = ({ route, navigation }: Props) => {
         onChangeText={setClassificacao}
         style={styles.input}
       />
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       {saving ? (
         <ActivityIndicator size="large" color="#D9A94E" />
       ) : (
@@ -83,6 +98,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 12,
     marginBottom: 4 },
+  error: {
+    color: '#E54848',
+    marginTop: 10,
+  },
   input: {
     borderWidth: 1,
     borderColor: '#ccc',
