@@ -1,7 +1,8 @@
 import { DrawerScreenProps } from '@react-navigation/drawer';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, TextInput, View } from 'react-native';
-import { API_URL, authHeaders } from '../api';
+import { request } from '../api';
+import { ehNumero } from '../utils/confirm';
 import { DrawerParamList } from '../navigation/DrawerNavigator';
 
 type Props = DrawerScreenProps<DrawerParamList, 'EditSala'>;
@@ -15,8 +16,10 @@ const EditSalaScreen = ({ route, navigation }: Props) => {
   const [duracao_minutos, setDuracaoMinutos] = useState(String(sala.duracao_minutos));
   const [valor_base, setValorBase] = useState(String(sala.valor_base));
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    setError('');
     setNome(String(sala.nome));
     setDescricao(String(sala.descricao));
     setCapacidadeMinima(String(sala.capacidade_minima));
@@ -25,18 +28,30 @@ const EditSalaScreen = ({ route, navigation }: Props) => {
     setValorBase(String(sala.valor_base));
   }, [sala]);
 
+  const validar = () => {
+    if (!nome.trim()) return 'Informe o nome da sala.';
+    if (!ehNumero(capacidade_minima) || !ehNumero(capacidade_maxima)) return 'Informe a capacidade mínima e máxima em números.';
+    if (Number(capacidade_minima) > Number(capacidade_maxima)) return 'A capacidade mínima não pode ser maior que a máxima.';
+    if (!ehNumero(duracao_minutos)) return 'Informe a duração em minutos (número).';
+    if (!ehNumero(valor_base)) return 'Informe o valor por pessoa (número).';
+    return '';
+  };
+
   const handleSave = async () => {
+    const erroValidacao = validar();
+    if (erroValidacao) {
+      setError(erroValidacao);
+      return;
+    }
     setSaving(true);
-    const res = await fetch(
-      `${API_URL}/salas/api/${sala.id}/`,
-      {
-        method: 'PUT',
-        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, descricao, capacidade_minima, capacidade_maxima, duracao_minutos, valor_base }),
-      }
-    );
-    navigation.navigate('Salas');
+    setError('');
+    const result = await request(`/salas/api/${sala.id}/`, 'PUT', { nome, descricao, capacidade_minima, capacidade_maxima, duracao_minutos, valor_base });
     setSaving(false);
+    if (result.ok) {
+      navigation.navigate('Salas');
+    } else {
+      setError(result.error);
+    }
   };
 
   return (
@@ -58,26 +73,31 @@ const EditSalaScreen = ({ route, navigation }: Props) => {
       <TextInput
         value={capacidade_minima}
         onChangeText={setCapacidadeMinima}
+        keyboardType="numeric"
         style={styles.input}
       />
       <Text style={styles.label}>Capacidade máxima</Text>
       <TextInput
         value={capacidade_maxima}
         onChangeText={setCapacidadeMaxima}
+        keyboardType="numeric"
         style={styles.input}
       />
       <Text style={styles.label}>Duração (minutos)</Text>
       <TextInput
         value={duracao_minutos}
         onChangeText={setDuracaoMinutos}
+        keyboardType="numeric"
         style={styles.input}
       />
       <Text style={styles.label}>Valor por pessoa</Text>
       <TextInput
         value={valor_base}
         onChangeText={setValorBase}
+        keyboardType="decimal-pad"
         style={styles.input}
       />
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       {saving ? (
         <ActivityIndicator size="large" color="#D9A94E" />
       ) : (
@@ -99,6 +119,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 12,
     marginBottom: 4 },
+  error: {
+    color: '#E54848',
+    marginTop: 10,
+  },
   input: {
     borderWidth: 1,
     borderColor: '#ccc',
