@@ -3,7 +3,8 @@ import { DrawerScreenProps } from '@react-navigation/drawer';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { API_URL, authHeaders } from '../api';
+import { request } from '../api';
+import { confirmarExclusao } from '../utils/confirm';
 import { DrawerParamList } from '../navigation/DrawerNavigator';
 
 type Props = DrawerScreenProps<DrawerParamList, 'Salas'>;
@@ -22,12 +23,17 @@ const SalasScreen = ({ navigation }: Props) => {
 
   const [salas, setSalas] = useState<Sala[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const fetchSalas = async () => {
     setLoading(true);
-    const response = await fetch(`${API_URL}/salas/api/`, { headers: authHeaders() });
-    const data = await response.json();
-    setSalas(data);
+    setError('');
+    const result = await request('/salas/api/');
+    if (result.ok) {
+      setSalas(result.data);
+    } else {
+      setError(result.error);
+    }
     setLoading(false);
   };
 
@@ -37,12 +43,15 @@ const SalasScreen = ({ navigation }: Props) => {
     }, [])
   );
 
-  const handleDelete = async (id: number) => {
-    const res = await fetch(`${API_URL}/salas/api/${id}/`, {
-      method: 'DELETE',
-      headers: authHeaders(),
+  const handleDelete = (item: Sala) => {
+    confirmarExclusao(`Deseja excluir "${item.nome}"?`, async () => {
+      const result = await request(`/salas/api/${item.id}/`, 'DELETE');
+      if (result.ok) {
+        setSalas(prev => prev.filter(c => c.id !== item.id));
+      } else {
+        setError(result.error);
+      }
     });
-    setSalas(prev => prev.filter(c => c.id !== id));
   };
 
   const renderItem = ({ item }: { item: Sala }) => (
@@ -57,7 +66,7 @@ const SalasScreen = ({ navigation }: Props) => {
       </TouchableOpacity>
       <TouchableOpacity
         style={styles.deleteButton}
-        onPress={() => handleDelete(item.id)}
+        onPress={() => handleDelete(item)}
       >
       <Text style={styles.editText}>Excluir</Text>
       </TouchableOpacity>
@@ -67,6 +76,7 @@ const SalasScreen = ({ navigation }: Props) => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Salas</Text>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       {loading ? (
         <ActivityIndicator size="large" color="#D9A94E" />
       ) : (
@@ -75,6 +85,7 @@ const SalasScreen = ({ navigation }: Props) => {
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderItem}
           contentContainerStyle={{ paddingBottom: 20 }}
+          ListEmptyComponent={error ? null : <Text style={styles.empty}>Nenhum registro cadastrado.</Text>}
         />
       )}
       <TouchableOpacity
@@ -131,6 +142,15 @@ const styles = StyleSheet.create({
   editText: {
     color: '#fff',
     fontWeight: '500'
+  },
+  error: {
+    color: '#E54848',
+    marginTop: 10,
+  },
+  empty: {
+    textAlign: 'center',
+    color: '#666',
+    marginTop: 24,
   },
   fab: {
     position: 'absolute',
