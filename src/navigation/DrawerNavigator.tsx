@@ -13,6 +13,33 @@ import EditTemaScreen from '../screens/EditTemaScreen';
 import ClientesScreen, { Cliente } from '../screens/ClientesScreen';
 import CreateClienteScreen from '../screens/CreateClienteScreen';
 import EditClienteScreen from '../screens/EditClienteScreen';
+import JogosScreen, { Jogo } from '../screens/JogosScreen';
+import CreateJogoScreen from '../screens/CreateJogoScreen';
+import EditJogoScreen from '../screens/EditJogoScreen';
+import HorariosScreen, { Horario } from '../screens/HorariosScreen';
+import CreateHorarioScreen from '../screens/CreateHorarioScreen';
+import EditHorarioScreen from '../screens/EditHorarioScreen';
+import FuncionariosScreen, { Funcionario } from '../screens/FuncionariosScreen';
+import CreateFuncionarioScreen from '../screens/CreateFuncionarioScreen';
+import EditFuncionarioScreen from '../screens/EditFuncionarioScreen';
+import ParticipantesScreen, { Participante } from '../screens/ParticipantesScreen';
+import CreateParticipanteScreen from '../screens/CreateParticipanteScreen';
+import EditParticipanteScreen from '../screens/EditParticipanteScreen';
+import GruposScreen, { Grupo } from '../screens/GruposScreen';
+import CreateGrupoScreen from '../screens/CreateGrupoScreen';
+import EditGrupoScreen from '../screens/EditGrupoScreen';
+import AgendamentosScreen, { Agendamento } from '../screens/AgendamentosScreen';
+import CreateAgendamentoScreen from '../screens/CreateAgendamentoScreen';
+import EditAgendamentoScreen from '../screens/EditAgendamentoScreen';
+import PagamentosScreen, { Pagamento } from '../screens/PagamentosScreen';
+import CreatePagamentoScreen from '../screens/CreatePagamentoScreen';
+import EditPagamentoScreen from '../screens/EditPagamentoScreen';
+import SessoesScreen, { Sessao } from '../screens/SessoesScreen';
+import CreateSessaoScreen from '../screens/CreateSessaoScreen';
+import EditSessaoScreen from '../screens/EditSessaoScreen';
+import AvaliacoesScreen, { Avaliacao } from '../screens/AvaliacoesScreen';
+import CreateAvaliacaoScreen from '../screens/CreateAvaliacaoScreen';
+import EditAvaliacaoScreen from '../screens/EditAvaliacaoScreen';
 
 export type DrawerParamList = {
   Login: undefined;
@@ -26,6 +53,33 @@ export type DrawerParamList = {
   Clientes: undefined;
   CreateCliente: undefined;
   EditCliente: { cliente: Cliente };
+  Jogos: undefined;
+  CreateJogo: undefined;
+  EditJogo: { jogo: Jogo };
+  Horarios: undefined;
+  CreateHorario: undefined;
+  EditHorario: { horario: Horario };
+  Funcionarios: undefined;
+  CreateFuncionario: undefined;
+  EditFuncionario: { funcionario: Funcionario };
+  Participantes: undefined;
+  CreateParticipante: undefined;
+  EditParticipante: { participante: Participante };
+  Grupos: undefined;
+  CreateGrupo: undefined;
+  EditGrupo: { grupo: Grupo };
+  Agendamentos: undefined;
+  CreateAgendamento: undefined;
+  EditAgendamento: { agendamento: Agendamento };
+  Pagamentos: undefined;
+  CreatePagamento: undefined;
+  EditPagamento: { pagamento: Pagamento };
+  Sessoes: undefined;
+  CreateSessao: undefined;
+  EditSessao: { sessao: Sessao };
+  Avaliacoes: undefined;
+  CreateAvaliacao: undefined;
+  EditAvaliacao: { avaliacao: Avaliacao };
 };
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -112,6 +166,168 @@ const DrawerNavigator = () => {
         name="EditCliente"
         component={EditClienteScreen}
         options={{ drawerItemStyle: { display: 'none' }, title: 'Editar cliente' }}
+      />
+      <Drawer.Screen
+        name="Jogos"
+        component={JogosScreen}
+        options={{
+          drawerIcon: ({ color, size }) => <Ionicons name="game-controller-outline" size={size} color={color} />,
+          title: 'Jogos',
+        }}
+      />
+      <Drawer.Screen
+        name="CreateJogo"
+        component={CreateJogoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Novo jogo' }}
+      />
+      <Drawer.Screen
+        name="EditJogo"
+        component={EditJogoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Editar jogo' }}
+      />
+      <Drawer.Screen
+        name="Horarios"
+        component={HorariosScreen}
+        options={{
+          drawerIcon: ({ color, size }) => <Ionicons name="time-outline" size={size} color={color} />,
+          title: 'Horários',
+        }}
+      />
+      <Drawer.Screen
+        name="CreateHorario"
+        component={CreateHorarioScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Novo horário' }}
+      />
+      <Drawer.Screen
+        name="EditHorario"
+        component={EditHorarioScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Editar horário' }}
+      />
+      <Drawer.Screen
+        name="Funcionarios"
+        component={FuncionariosScreen}
+        options={{
+          drawerIcon: ({ color, size }) => <Ionicons name="briefcase-outline" size={size} color={color} />,
+          title: 'Funcionários',
+        }}
+      />
+      <Drawer.Screen
+        name="CreateFuncionario"
+        component={CreateFuncionarioScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Novo funcionário' }}
+      />
+      <Drawer.Screen
+        name="EditFuncionario"
+        component={EditFuncionarioScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Editar funcionário' }}
+      />
+      <Drawer.Screen
+        name="Participantes"
+        component={ParticipantesScreen}
+        options={{
+          drawerIcon: ({ color, size }) => <Ionicons name="person-outline" size={size} color={color} />,
+          title: 'Participantes',
+        }}
+      />
+      <Drawer.Screen
+        name="CreateParticipante"
+        component={CreateParticipanteScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Novo participante' }}
+      />
+      <Drawer.Screen
+        name="EditParticipante"
+        component={EditParticipanteScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Editar participante' }}
+      />
+      <Drawer.Screen
+        name="Grupos"
+        component={GruposScreen}
+        options={{
+          drawerIcon: ({ color, size }) => <Ionicons name="people-circle-outline" size={size} color={color} />,
+          title: 'Grupos',
+        }}
+      />
+      <Drawer.Screen
+        name="CreateGrupo"
+        component={CreateGrupoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Novo grupo' }}
+      />
+      <Drawer.Screen
+        name="EditGrupo"
+        component={EditGrupoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Editar grupo' }}
+      />
+      <Drawer.Screen
+        name="Agendamentos"
+        component={AgendamentosScreen}
+        options={{
+          drawerIcon: ({ color, size }) => <Ionicons name="calendar-outline" size={size} color={color} />,
+          title: 'Agendamentos',
+        }}
+      />
+      <Drawer.Screen
+        name="CreateAgendamento"
+        component={CreateAgendamentoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Novo agendamento' }}
+      />
+      <Drawer.Screen
+        name="EditAgendamento"
+        component={EditAgendamentoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Editar agendamento' }}
+      />
+      <Drawer.Screen
+        name="Pagamentos"
+        component={PagamentosScreen}
+        options={{
+          drawerIcon: ({ color, size }) => <Ionicons name="card-outline" size={size} color={color} />,
+          title: 'Pagamentos',
+        }}
+      />
+      <Drawer.Screen
+        name="CreatePagamento"
+        component={CreatePagamentoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Novo pagamento' }}
+      />
+      <Drawer.Screen
+        name="EditPagamento"
+        component={EditPagamentoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Editar pagamento' }}
+      />
+      <Drawer.Screen
+        name="Sessoes"
+        component={SessoesScreen}
+        options={{
+          drawerIcon: ({ color, size }) => <Ionicons name="flag-outline" size={size} color={color} />,
+          title: 'Sessões',
+        }}
+      />
+      <Drawer.Screen
+        name="CreateSessao"
+        component={CreateSessaoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Nova sessão' }}
+      />
+      <Drawer.Screen
+        name="EditSessao"
+        component={EditSessaoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Editar sessão' }}
+      />
+      <Drawer.Screen
+        name="Avaliacoes"
+        component={AvaliacoesScreen}
+        options={{
+          drawerIcon: ({ color, size }) => <Ionicons name="star-outline" size={size} color={color} />,
+          title: 'Avaliações',
+        }}
+      />
+      <Drawer.Screen
+        name="CreateAvaliacao"
+        component={CreateAvaliacaoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Nova avaliação' }}
+      />
+      <Drawer.Screen
+        name="EditAvaliacao"
+        component={EditAvaliacaoScreen}
+        options={{ drawerItemStyle: { display: 'none' }, title: 'Editar avaliação' }}
       />
     </Drawer.Navigator>
   );
